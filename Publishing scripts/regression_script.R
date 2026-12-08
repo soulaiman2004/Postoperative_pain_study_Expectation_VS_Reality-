@@ -147,5 +147,6 @@ forestplot(
   zero = 1,                        # Null line reference at 1.0
   boxsize = 0.2,                   # Size of the square markers
   col = fpColors(box = "#1A365D", line = "#4A5568", summary = "black"),
-  xlab = "Adjusted Odds Ratio (log scale)"
+  xlab = "Adjusted Odds Ratio (log scale)",
+  new = FALSE
 )
