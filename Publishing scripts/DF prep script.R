@@ -89,7 +89,7 @@ Dummified_df <- post_operative_df |>
          metropolitan_or_rural = as.factor(metropolitan_or_rural)
          , current_job =as.numeric(current_job), BMI_cat =as.numeric(BMI_cat) )|>
   select(gender,age,education_level,  metropolitan_or_rural,bmi_kg_m_2, any_allergies, analgesic_use, anxiety, patients_sleep_quality, patients_mood, Surgery_cat,
-  anaesthesia, analgesics_plan, smoking_cat,surgical_procedure_duration,Gap, Estimation_status,
+  anaesthesia, analgesics_plan, smoking_cat,surgical_procedure_duration, Estimation_status,
 Presence_of_chronic_disease, Using_prescription_drugs)
 
 pilot_df <- post_operative_df |>

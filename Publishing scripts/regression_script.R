@@ -15,37 +15,50 @@ for(i in 1:100){
   cv_fit <-cv.glmnet(x, y, family = "multinomial", alpha = 1)
  # 4. Extract coefficients safely (handles matrix or list formats)
   coefs <- coef(cv_fit, s = "lambda.min")
-  if (is.list(coefs)) coefs <- coefs[[1]]
-  
+  coef_mat <-do.call(cbind, lapply(coefs, as.matrix))
   # 5. Save surviving variables with non-zero coefficients (excluding intercept)
-  surviving <- rownames(coefs)[which(coefs[, 1] != 0)]
+  surviving <- rownames(coef_mat)[rowSums(coef_mat != 0 )> 0]
   selected_vars_list[[i]] <- setdiff(surviving, "(Intercept)")}
 
 # Check selection frequency across all 100 datasets
 table(unlist(selected_vars_list)) / 100
 
 #now I'll build a model with those with coeffecients here
-# Stability Selection Inclusion Frequencies:
-# --------------------------------------------------
-# analgesic_use                        : 1.00
-# analgesics_planTypical+ tramadol     : 0.93
-# anxiety.L                            : 0.08
-# anxiety.Q                            : 1.00
-# bmi_kg_m_2                           : 0.25
-# education_level.C                    : 1.00
-# metropolitan_or_ruralNon-Metropolitan: 0.01
-# patients_mood.C                      : 0.36
-# patients_mood.L                      : 0.01
-# patients_sleep_quality.C             : 1.00
-# patients_sleep_quality^4             : 1.00
-# Surgery_cat.L                        : 1.00
-# surgical_procedure_duration          : 0.30
-# Using_prescription_drugsYes          : 0.05
+# ==============================================================================
+# Stability Selection Inclusion Frequencies (All Multinomial Classes, m = 100)
+# Threshold: >= 0.75 (75% inclusion across imputed datasets)
+# ==============================================================================
+# Variable / Contrast                        | Freq | Decision | Note
+# ------------------------------------------------------------------------------
+# analgesic_use                              | 0.83 | INCLUDE  | Selected (>= 0.75)
+# anxiety.L                                  | 0.83 | INCLUDE  | Selected (>= 0.75)
+# patients_mood.C                            | 0.83 | INCLUDE  | Selected (>= 0.75)
+# patients_sleep_quality.L                   | 0.82 | INCLUDE  | Selected (>= 0.75)
+# education_level.L                          | 0.80 | INCLUDE  | Selected (>= 0.75)
+# Surgery_cat.L                              | 0.78 | INCLUDE  | Selected (>= 0.75)
+# education_level.C                          | 0.75 | INCLUDE  | Selected (same factor as .L)
+# ------------------------------------------------------------------------------
+# anxiety.Q                                  | 0.30 | Drop     | Below 0.75 threshold
+# analgesics_planTypical+ tramadol           | 0.24 | Drop     | Below 0.75 threshold
+# smoking_cat.L                              | 0.19 | Drop     | Below 0.75 threshold
+# Surgery_cat.Q                              | 0.16 | Drop     | Below 0.75 threshold
+# bmi_kg_m_2                                 | 0.11 | Drop     | Below 0.75 threshold
+# education_level.Q                          | 0.10 | Drop     | Below 0.75 threshold
+# surgical_procedure_duration                | 0.10 | Drop     | Below 0.75 threshold
+# anaesthesiaLumbar anaesthesia              | 0.03 | Drop     | Below 0.75 threshold
+# patients_sleep_quality.C                   | 0.01 | Drop     | Below 0.75 threshold
+# smoking_cat.Q                              | 0.01 | Drop     | Below 0.75 threshold
+# ==============================================================================
+# Final Selected Predictors (6 variables):
+# analgesic_use, anxiety, education_level, patients_mood,
+# patients_sleep_quality, Surgery_cat
+# ==============================================================================
+
 library(nnet)
 
 
-Multinom_post_lasso <- with(imputed_Dummified_df, multinom(Estimation_status ~   analgesic_use + analgesics_plan + 
-  anxiety + education_level +patients_sleep_quality + Surgery_cat, maxit = 500))
+Multinom_post_lasso <- with(imputed_Dummified_df, multinom(Estimation_status ~   analgesic_use  + 
+  anxiety + education_level  +patients_sleep_quality + Surgery_cat + patients_mood, maxit = 500))
 
 # Let's pool it now
 # Let's pool it now
